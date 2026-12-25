@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sweet Little Camp</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;font-family:"Trebuchet MS",sans-serif;background:#101b35}
+#scene{position:relative;width:100vw;height:100dvh;overflow:hidden;background:linear-gradient(#101a35,#263b59 65%,#425b49)}
+.moon{position:absolute;top:8%;right:12%;width:55px;height:55px;border-radius:50%;background:#fff1c9;box-shadow:0 0 35px #fff1b866}
+.star{position:absolute;color:#fff4cb;animation:twinkle 2s infinite alternate}
+@keyframes twinkle{to{opacity:.25;transform:scale(.7)}}
+.ground{position:absolute;bottom:0;width:100%;height:27%;background:linear-gradient(#405b43,#263d32);border-radius:50% 50% 0 0/12% 12% 0 0}
+.tent{position:absolute;bottom:23%;left:5%;width:180px;height:145px;background:#bd9270;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.tent:after{content:"";position:absolute;left:43%;bottom:0;width:28%;height:65%;background:#604a43;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.tent-light{position:absolute;bottom:25%;left:12%;width:125px;height:90px;background:#ffc77b;filter:blur(35px);opacity:.15}
+
+/* Api unggun */
+.fire-area{position:absolute;bottom:8%;left:39%;transform:translateX(-50%);width:160px;height:125px;z-index:5;pointer-events:none}
+.fire-shadow{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:125px;height:15px;background:#182b22;opacity:.5;filter:blur(5px);border-radius:50%}
+.fire-glow{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:150px;height:65px;background:#ff9d43;filter:blur(25px);opacity:.4}
+.wood{position:absolute;bottom:2px;left:34px;width:95px;height:15px;background:linear-gradient(#966344,#624234 65%,#4b3025);border-radius:12px;transform:rotate(18deg);box-shadow:0 3px 3px #30231d88}
+.wood.second{transform:rotate(-18deg)}
+.flame{position:absolute;bottom:12px;left:50%;width:48px;height:61px;transform:translateX(-50%);transform-origin:bottom center;background:linear-gradient(#fff8c2,#ffb33e 55%,#f36a39);border-radius:55% 45% 50% 50%;animation:flicker .7s infinite alternate ease-in-out;box-shadow:0 0 20px #ff9c3c}
+.flame:after{content:"";position:absolute;width:22px;height:34px;bottom:0;left:13px;background:#fff0b0;border-radius:50%}
+@keyframes flicker{from{transform:translateX(-50%) scale(.94) rotate(-3deg)}to{transform:translateX(-50%) scale(1.06) rotate(3deg)}}
+
+/* Bangku */
+.bench{position:absolute;right:5%;bottom:13%;width:230px;height:35px;z-index:6;background:linear-gradient(#a8784d,#70452e);border-radius:12px;box-shadow:0 7px 0 #493023}
+.bench:before,.bench:after{content:"";position:absolute;top:25px;width:13px;height:35px;background:#63412e;border-radius:5px}
+.bench:before{left:25px}.bench:after{right:25px}
+
+/* Bayi */
+.babies{position:absolute;right:7%;bottom:17%;display:flex;align-items:flex-end;gap:12px;z-index:7}
+.baby{position:relative;width:88px;height:125px;cursor:pointer;touch-action:pan-y}
+.head{position:absolute;top:8px;left:9px;width:70px;height:67px;border-radius:48% 48% 46% 46%;background:#f6d0b6;border:2px solid #d9a88e;z-index:3;transform-origin:50% 90%}
+.hair{position:absolute;top:-7px;left:-2px;width:74px;height:32px;background:#654538;border-radius:50% 50% 35% 35%}
+.hair:before,.hair:after{content:"";position:absolute;top:10px;width:25px;height:25px;background:#654538;border-radius:50%}
+.hair:before{left:-4px}.hair:after{right:-4px}
+.bow{position:absolute;top:-10px;left:49px;width:23px;height:15px;z-index:5}
+.bow:before,.bow:after{content:"";position:absolute;top:0;width:13px;height:12px;background:#f18cae;border:1px solid #d76d91}
+.bow:before{left:0;border-radius:80% 20% 70% 30%;transform:rotate(-20deg)}
+.bow:after{right:0;border-radius:20% 80% 30% 70%;transform:rotate(20deg)}
+.bow i{position:absolute;left:9px;top:4px;width:6px;height:6px;border-radius:50%;background:#ffd3df;z-index:2}
+.eye{position:absolute;top:29px;width:7px;height:9px;border-radius:50%;background:#49332e;transition:.2s}
+.eye.left{left:20px}.eye.right{right:20px}
+.cheek{position:absolute;top:42px;width:12px;height:7px;border-radius:50%;background:#ef9b9b;opacity:.65}
+.cheek.left{left:9px}.cheek.right{right:9px}
+.mouth{position:absolute;top:43px;left:31px;width:9px;height:5px;border-bottom:2px solid #a95e60;border-radius:0 0 50% 50%;transition:.2s}
+.body{position:absolute;top:69px;left:17px;width:55px;height:48px;background:#f2b9c8;border-radius:45% 45% 35% 35%}
+.body:before,.body:after{content:"";position:absolute;bottom:-1px;width:22px;height:16px;background:#f6d0b6;border-radius:50%}
+.body:before{left:-5px}.body:after{right:-5px}
+.arm{position:absolute;top:80px;width:18px;height:10px;background:#f6d0b6;border-radius:20px;z-index:2;transition:.25s}
+.arm.left{left:5px;transform:rotate(25deg)}
+.arm.right{right:4px;transform:rotate(-25deg)}
+.baby.second .hair,.baby.second .hair:before,.baby.second .hair:after{background:#493b32}
+.baby.second .body{background:#b9c9e7}
+.baby.second .bow:before,.baby.second .bow:after{background:#a8b9ed;border-color:#8098d4}
+
+/* Senang */
+.baby.happy .eye{height:3px;top:33px;border-radius:50%;background:transparent;border-top:2px solid #49332e}
+.baby.happy .mouth{height:10px;width:13px;top:41px;left:29px;background:#a95e60;border:0;border-radius:5px 5px 9px 9px}
+.baby.happy .cheek{opacity:1}
+
+/* Menangis */
+.baby.crying .eye{height:5px;width:8px;top:32px;border-radius:50%;background:#49332e}
+.baby.crying .mouth{width:12px;height:10px;top:43px;left:29px;border:2px solid #a95e60;border-bottom:0;border-radius:50% 50% 0 0}
+.baby.crying .cheek:after{content:"";position:absolute;top:5px;left:5px;width:4px;height:10px;background:#8bc7ee;border-radius:50%;animation:tears .5s infinite alternate}
+@keyframes tears{to{transform:translateY(6px);opacity:.3}}
+
+/* Marah */
+.baby.angry .eye{height:6px;top:32px}
+.baby.angry .eye.left{transform:rotate(20deg)}
+.baby.angry .eye.right{transform:rotate(-20deg)}
+.baby.angry .mouth{top:45px;width:12px;height:5px;left:29px;border:0;border-top:2px solid #a95e60;border-radius:50%}
+
+/* Menolak */
+.baby.refuse .head{animation:shake .28s infinite alternate}
+.baby.refuse .arm.left{transform:translate(-9px,-9px) rotate(-65deg)}
+.baby.refuse .arm.right{transform:translate(9px,-9px) rotate(65deg)}
+.baby.refuse .eye{height:6px;top:32px}
+.baby.refuse .mouth{width:12px;height:7px;left:29px;top:43px;border:0;border-bottom:3px solid #a95e60;border-radius:50%}
+@keyframes shake{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+
+/* Mulut terbuka */
+.baby.mouth-open .mouth{width:10px;height:11px;top:40px;background:#a95e60;border:0;border-radius:50%}
+
+/* Marshmallow */
+#skewer{position:absolute;left:50%;top:38%;width:160px;height:8px;transform:rotate(-20deg);transform-origin:10px center;z-index:10;touch-action:none;cursor:grab}
+.stick{position:absolute;left:0;top:3px;width:145px;height:4px;background:#c69a6c;border-radius:5px}
+#marshmallow{position:absolute;left:115px;top:-13px;width:34px;height:29px;border-radius:42% 42% 38% 38%;background:#fff1df;border:1px solid #e5cbb1;box-shadow:inset -4px -4px 5px #d7bba6}
+#marshmallow.burnt{background:linear-gradient(135deg,#35251f,#68412e)!important}
+
+#status{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:90%;text-align:center;font-size:13px;color:#fff2d6;text-shadow:0 2px 4px #000;z-index:20}
+#speech{position:absolute;right:4%;bottom:43%;z-index:20;max-width:230px;padding:10px 14px;background:#fff8e9;color:#694c45;border-radius:15px;font-size:13px;text-align:center;box-shadow:0 3px 10px #0003}
+#speech:after{content:"";position:absolute;bottom:-8px;left:25px;border-width:9px 9px 0;border-style:solid;border-color:#fff8e9 transparent transparent}
+.controls{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:8px}
+button{border:0;border-radius:20px;padding:10px 15px;background:#fff0d8;color:#694b3d;font-weight:bold;font-size:12px;box-shadow:0 3px 0 #c49b78}
+button:active{transform:translateY(2px);box-shadow:none}
+@media(max-width:500px){
+ .tent{width:140px;height:115px;left:2%}
+ .fire-area{left:37%;bottom:8%}
+ .bench{right:2%;width:190px}
+ .babies{right:3%;gap:5px}
+ .baby{transform:scale(.88);transform-origin:bottom center}
+ #speech{right:2%;bottom:42%;max-width:190px}
+ #skewer{top:40%}
+}
+</style>
+</head>
+<body>
+<div id="scene">
+ <div class="moon"></div>
+ <div class="star" style="top:12%;left:15%">✦</div>
+ <div class="star" style="top:25%;left:42%">✧</div>
+ <div class="star" style="top:17%;left:70%">✦</div>
+ <div class="star" style="top:35%;left:82%">✧</div>
+ <div class="star" style="top:8%;left:48%">✦</div>
+
+ <div class="tent-light"></div><div class="tent"></div>
+ <div class="ground"></div>
+
+ <div class="fire-area" id="fire">
+  <div class="fire-glow"></div><div class="fire-shadow"></div>
+  <div class="wood"></div><div class="wood second"></div>
+  <div class="flame"></div>
+ </div>
+
+ <div class="bench"></div>
+
+ <div class="babies">
+  <div class="baby" id="baby1">
+   <div class="head">
+    <div class="hair"></div><div class="bow"><i></i></div>
+    <div class="eye left"></div><div class="eye right"></div>
+    <div class="cheek left"></div><div class="cheek right"></div>
+    <div class="mouth"></div>
+   </div>
+   <div class="body"></div>
+   <div class="arm left"></div><div class="arm right"></div>
+  </div>
+  <div class="baby second" id="baby2">
+   <div class="head">
+    <div class="hair"></div><div class="bow"><i></i></div>
+    <div class="eye left"></div><div class="eye right"></div>
+    <div class="cheek left"></div><div class="cheek right"></div>
+    <div class="mouth"></div>
+   </div>
+   <div class="body"></div>
+   <div class="arm left"></div><div class="arm right"></div>
+  </div>
+ </div>
+
+ <div id="speech">Bunda, dede lapar! Mau marshmallow, ya?</div>
+ <div id="status">Seret marshmallow ke dekat api untuk memanggangnya.</div>
+
+ <div id="skewer">
+  <div class="stick"></div><div id="marshmallow"></div>
+ </div>
+
+ <div class="controls">
+  <button id="flavorBtn">Ganti rasa</button>
+  <button id="resetBtn">Ulangi</button>
+ </div>
+</div>
+
+<script>
+const scene=document.getElementById("scene");
+const skewer=document.getElementById("skewer");
+const marshmallow=document.getElementById("marshmallow");
+const fire=document.getElementById("fire");
+const babies=[document.getElementById("baby1"),document.getElementById("baby2")];
+const speech=document.getElementById("speech");
+const statusText=document.getElementById("status");
+
+const flavors=[
+{name:"Original",color:"#fff1df"},
+{name:"Strawberry",color:"#ffb5c8"},
+{name:"Chocolate",color:"#9b6248"},
+{name:"Matcha",color:"#b5ca8b"},
+{name:"Blueberry",color:"#a9b8ed"},
+{name:"Vanilla",color:"#fff0a8"},
+{name:"Ube",color:"#c6a0e8"},
+{name:"Caramel",color:"#d99a5b"},
+{name:"Watermelon",color:"#ff8f9c"},
+{name:"Rainbow",color:"linear-gradient(135deg,#ff9eb5,#ffe28a,#a8d9ad,#a9c7ff)"}
+];
+
+let flavorIndex=0,roast=0,dragging=false;
+let lastRoastTime=0,eating=false;
+let burntStart=null,burntTimer=null;
+let refusedUntil=0;
+
+function setStatus(t){statusText.textContent=t}
+function say(t){speech.textContent=t}
+function clearFaces(){
+ babies.forEach(b=>b.classList.remove("happy","angry","crying","refuse","mouth-open"));
+}
+function updateMarshmallow(){
+ const base=flavors[flavorIndex].color;
+ if(roast<30)marshmallow.style.background=base;
+ else if(roast<60)marshmallow.style.background="linear-gradient(135deg,#d9a16c,"+base+")";
+ else if(roast<90)marshmallow.style.background="linear-gradient(135deg,#80513a,#d28a55)";
+ else marshmallow.style.background="linear-gradient(135deg,#35251f,#68412e)";
+ marshmallow.classList.toggle("burnt",roast>=90);
+}
+function cycleFlavor(){
+ flavorIndex=(flavorIndex+1)%flavors.length;
+ roast=0;burntStart=null;clearTimeout(burntTimer);
+ updateMarshmallow();clearFaces();
+ say("Bunda, dede mau rasa "+flavors[flavorIndex].name+"!");
+ setStatus("Rasa marshmallow: "+flavors[flavorIndex].name);
+}
+function center(el){
+ const r=el.getBoundingClientRect();
+ return{x:r.left+r.width/2,y:r.top+r.height/2};
+}
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function mouthPoint(baby){
+ const r=baby.querySelector(".head").getBoundingClientRect();
+ return{x:r.left+r.width*.5,y:r.top+r.height*.78};
+}
+function nearestBaby(){
+ const m=center(marshmallow);
+ let best=0,dist=Infinity;
+ babies.forEach((b,i)=>{
+  const d=distance(m,mouthPoint(b));
+  if(d<dist){dist=d;best=i}
+ });
+ return{baby:babies[best],dist};
+}
+function roastCheck(){
+ const d=distance(center(marshmallow),center(fire));
+ if(d<105){
+  const now=Date.now();
+  if(now-lastRoastTime>120){
+   roast=Math.min(100,roast+2);
+   lastRoastTime=now;
+   updateMarshmallow();
+  }
+  if(roast>=90)setStatus("Aduh, marshmallow-nya gosong!");
+  else if(roast>=55)setStatus("Sebentar lagi matang...");
+  else setStatus("Bunda sedang memanggang marshmallow...");
+ }
+ checkBaby();
+}
+function checkBaby(){
+ if(eating)return;
+ const found=nearestBaby();
+ const baby=found.baby;
+ const d=found.dist;
+ clearFaces();
+
+ if(roast>=90&&d<115){
+  if(Date.now()>refusedUntil){
+   baby.classList.add("refuse");
+   say("Nggak mau, Bunda! Gosong! Ih!");
+   setStatus("Dede menolak marshmallow gosong!");
+   if(burntStart===null){
+    burntStart=Date.now();
+    refusedUntil=Date.now()+1500;
+    burntTimer=setTimeout(()=>{
+     if(burntStart!==null&&roast>=90&&distance(center(marshmallow),mouthPoint(baby))<115){
+      clearFaces();
+      baby.classList.add("crying");
+      say("Huhuhu, Bunda... dede nggak mau!");
+      setStatus("Dede menangis karena marshmallow gosong.");
+     }
+    },1600);
+   }
+  }
+  return;
+ }
+
+ if(burntStart!==null){
+  burntStart=null;clearTimeout(burntTimer);
+ }
+ if(d>=105){
+  say("Bunda, dede lapar! Mau marshmallow, ya?");
+  return;
+ }
+ if(d<52&&roast>=35&&!dragging){
+  eating=true;
+  baby.classList.add("happy");
+  say("Nyam nyam! Makasih, Bunda!");
+  setStatus("Dede senang! Marshmallow-nya enak!");
+  roast=0;updateMarshmallow();
+  setTimeout(()=>{
+   eating=false;
+   clearFaces();
+   say("Bunda, dede mau lagi!");
+   setStatus("Dede mau marshmallow lagi!");
+  },1400);
+  return;
+ }
+ baby.classList.add("mouth-open");
+ say("Bunda, suapin dede, dong!");
+}
+skewer.addEventListener("pointerdown",e=>{
+ dragging=true;
+ skewer.setPointerCapture(e.pointerId);
+ skewer.style.cursor="grabbing";
+});
+skewer.addEventListener("pointermove",e=>{
+ if(!dragging)return;
+ const r=scene.getBoundingClientRect();
+ skewer.style.left=(e.clientX-r.left-75)+"px";
+ skewer.style.top=(e.clientY-r.top-4)+"px";
+ roastCheck();
+});
+function stopDrag(){
+ dragging=false;
+ skewer.style.cursor="grab";
+ checkBaby();
+}
+skewer.addEventListener("pointerup",stopDrag);
+skewer.addEventListener("pointercancel",stopDrag);
+
+document.getElementById("flavorBtn").addEventListener("click",cycleFlavor);
+document.getElementById("resetBtn").addEventListener("click",()=>{
+ roast=0;burntStart=null;refusedUntil=0;
+ clearTimeout(burntTimer);
+ updateMarshmallow();clearFaces();
+ skewer.style.left="50%";skewer.style.top="38%";
+ say("Bunda, ayo bikin marshmallow lagi!");
+ setStatus("Marshmallow siap dipanggang.");
+});
+babies.forEach(b=>{
+ b.addEventListener("click",()=>{
+  if(roast>=90){
+   clearFaces();b.classList.add("refuse");
+   say("Nggak mau, Bunda! Itu gosong!");
+   setStatus("Dede menolak marshmallow gosong.");
+   return;
+  }
+  clearFaces();b.classList.add("happy");
+  say("Hehe, dede disayang Bunda!");
+  setStatus("Dede senang dielus Bunda.");
+  setTimeout(()=>b.classList.remove("happy"),1200);
+ });
+});
+updateMarshmallow();
+</script>
+</body>
+</html>
